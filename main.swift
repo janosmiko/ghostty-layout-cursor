@@ -1,8 +1,11 @@
 import Carbon
 import Cocoa
 
-// Layouts that are not in this map keep the cursor color of the Ghostty theme.
-let colors = ["com.apple.keylayout.Hungarian-QWERTY": "#f7768e"]
+// Ghostty config lines for each layout. Layouts that are not in this map keep the theme cursor.
+// Shader paths are relative to ~/.config/ghostty, where `make install` copies flags/.
+let settings = [
+    "com.apple.keylayout.Hungarian-QWERTY": "custom-shader = shaders/ghostty-layout-cursor/hu.glsl\n",
+]
 
 let includeFile = FileManager.default.homeDirectoryForCurrentUser
     .appendingPathComponent(".config/ghostty/layout-cursor")
@@ -14,7 +17,7 @@ func currentLayoutID() -> String? {
 }
 
 func apply() {
-    let line = currentLayoutID().flatMap { colors[$0] }.map { "cursor-color = \($0)\n" } ?? ""
+    let line = currentLayoutID().flatMap { settings[$0] } ?? ""
     // Each reload costs Ghostty a config parse and a shader rebuild, so skip it when nothing changed.
     if (try? String(contentsOf: includeFile, encoding: .utf8)) == line { return }
     do {
